@@ -1,0 +1,495 @@
+{% extends "base.html" %}
+
+{% block title %}Coordinator Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h1 class="h3 mb-2">Welcome, {{ current_user.first_name }}!</h1>
+                            <p class="text-muted mb-0">Manage student notifications, shortlist applications, and coordinate interviews.</p>
+                        </div>
+                        <div class="text-end">
+                            <p class="mb-1"><strong>Department:</strong> {{ coordinator.department }}</p>
+                            <p class="mb-0"><strong>Experience:</strong> {{ coordinator.experience }} years</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-primary bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-users text-primary fa-2x"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">Department Students</h6>
+                            <h3 class="mb-0">{{ department_students|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-file-alt text-success fa-2x"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">Pending Reviews</h6>
+                            <h3 class="mb-0">{{ pending_applications|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-info bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-calendar-check text-info fa-2x"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">Today's Interviews</h6>
+                            <h3 class="mb-0">{{ today_interviews|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-warning bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-bell text-warning fa-2x"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">Pending Notifications</h6>
+                            <h3 class="mb-0">{{ pending_notifications|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Tabs -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+            <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="notifications-tab" data-bs-toggle="tab" href="#notifications" role="tab">
+                        <i class="fas fa-bell me-2"></i>Notifications
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="applications-tab" data-bs-toggle="tab" href="#applications" role="tab">
+                        <i class="fas fa-file-alt me-2"></i>Applications
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="interviews-tab" data-bs-toggle="tab" href="#interviews" role="tab">
+                        <i class="fas fa-calendar-alt me-2"></i>Interviews
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content">
+                <!-- Notifications Tab -->
+                <div class="tab-pane fade show active" id="notifications" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="mb-0">Student Notifications</h4>
+                        <button type="button" class="btn btn-primary" onclick="showNotificationModal()">
+                            <i class="fas fa-plus me-2"></i>New Notification
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Recipients</th>
+                                    <th>Sent At</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for notification in notifications %}
+                                <tr>
+                                    <td>{{ notification.title }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ notification.type_badge }}">
+                                            {{ notification.type }}
+                                        </span>
+                                    </td>
+                                    <td>{{ notification.recipients }}</td>
+                                    <td>{{ notification.sent_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ notification.status_badge }}">
+                                            {{ notification.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-primary"
+                                                onclick="viewNotification({{ notification.id }})">
+                                            View
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Applications Tab -->
+                <div class="tab-pane fade" id="applications" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="mb-0">Department Applications</h4>
+                    </div>
+
+                    <!-- Department Statistics (moved here) -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card border-info mb-3">
+                                <div class="card-header bg-info bg-opacity-10">
+                                    <h5 class="mb-0">Students Without Applications</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-1"><strong>Total Students:</strong> {{ department_students|length }}</p>
+                                    <p class="mb-3"><strong>Students Not Applied:</strong> {{ non_applied_students|length }}</p>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-striped mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Roll Number</th>
+                                                    <th>Name</th>
+                                                    <th>CGPA</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for student in non_applied_students %}
+                                                <tr>
+                                                    <td>{{ student.roll_number }}</td>
+                                                    <td>{{ student.user.first_name }} {{ student.user.last_name }}</td>
+                                                    <td>{{ student.cgpa }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-success mb-3">
+                                <div class="card-header bg-success bg-opacity-10">
+                                    <h5 class="mb-0">Students With Applications</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-striped mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Roll Number</th>
+                                                    <th>Name</th>
+                                                    <th>Applications</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for student in department_students %}
+                                                    {% if student_application_counts[student.id] > 0 %}
+                                                    <tr>
+                                                        <td>{{ student.roll_number }}</td>
+                                                        <td>{{ student.user.first_name }} {{ student.user.last_name }}</td>
+                                                        <td>{{ student_application_counts[student.id] }}</td>
+                                                        <td>
+                                                            {% set latest_app = applications|selectattr('student_id', 'equalto', student.id)|first %}
+                                                            {% if latest_app %}
+                                                                {{ latest_app.status|title }}
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Department Statistics -->
+                </div>
+
+                <!-- Interviews Tab -->
+                <div class="tab-pane fade" id="interviews" role="tabpanel">
+                    <div class="card border-0">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Today's Interviews</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0">Total Interviews Today</h6>
+                                <span class="badge bg-primary rounded-pill">{{ today_interviews|length }}</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Company</th>
+                                            <th>Time</th>
+                                            <th>Mode</th>
+                                            <th>Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for interview in today_interviews %}
+                                        <tr>
+                                            <td>{{ interview.application.student.user.first_name }} {{ interview.application.student.user.last_name }}</td>
+                                            <td>{{ interview.application.job.company_name }}</td>
+                                            <td>{{ interview.datetime|format_datetime('%H:%M') }}</td>
+                                            <td>{{ interview.mode|title }}</td>
+                                            <td>{{ interview.location }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+<!-- New Notification Modal -->
+<div class="modal fade" id="notificationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Send New Notification</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="notificationForm">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control" name="message" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" name="type" required>
+                            <option value="info">Information</option>
+                            <option value="alert">Alert</option>
+                            <option value="reminder">Reminder</option>
+                            <option value="opportunity">Opportunity</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Recipients</label>
+                        <select class="form-select" name="recipients" required>
+                            <option value="all">All Department Students</option>
+                            <option value="eligible">Eligible for Placements</option>
+                            <option value="placed">Placed Students</option>
+                            <option value="unplaced">Unplaced Students</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="sendNotification()">
+                    Send Notification
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interview Status Modal -->
+<div class="modal fade" id="interviewStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Interview Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="interviewStatusForm">
+                    <input type="hidden" id="interviewId" name="interviewId">
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="status" required>
+                            <option value="completed">Completed</option>
+                            <option value="no_show">No Show</option>
+                            <option value="rescheduled">Rescheduled</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Feedback/Notes</label>
+                        <textarea class="form-control" name="feedback" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitInterviewStatus()">
+                    Update Status
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Show notification modal
+function showNotificationModal() {
+    new bootstrap.Modal(document.getElementById('notificationModal')).show();
+}
+
+// Send notification
+function sendNotification() {
+    const form = document.getElementById('notificationForm');
+    const formData = new FormData(form);
+    
+    fetch('/coordinator/notifications/send', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Notification sent successfully', 'success');
+            location.reload();
+        } else {
+            showAlert('Error sending notification', 'error');
+        }
+    })
+    .catch(error => {
+        showAlert('Error sending notification', 'error');
+    });
+}
+
+// View notification details
+function viewNotification(notificationId) {
+    window.location.href = `/coordinator/notifications/${notificationId}`;
+}
+
+// Update application status
+function updateApplicationStatus(applicationId, newStatus) {
+    fetch(`/applications/${applicationId}/update-status`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Status updated successfully', 'success');
+        } else {
+            showAlert('Error updating status', 'error');
+        }
+    })
+    .catch(error => {
+        showAlert('Error updating status', 'error');
+    });
+}
+
+// View application details
+function viewApplication(applicationId) {
+    window.location.href = `/applications/${applicationId}`;
+}
+
+// Schedule interview
+function scheduleInterview(applicationId) {
+    window.location.href = `/coordinator/interviews/schedule/${applicationId}`;
+}
+
+// View interview details
+function viewInterviewDetails(interviewId) {
+    window.location.href = `/coordinator/interviews/${interviewId}`;
+}
+
+// Update interview status
+function updateInterviewStatus(interviewId) {
+    document.getElementById('interviewId').value = interviewId;
+    new bootstrap.Modal(document.getElementById('interviewStatusModal')).show();
+}
+
+// Submit interview status update
+function submitInterviewStatus() {
+    const form = document.getElementById('interviewStatusForm');
+    const formData = new FormData(form);
+    const interviewId = formData.get('interviewId');
+    
+    fetch(`/coordinator/interviews/${interviewId}/update-status`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Interview status updated successfully', 'success');
+            location.reload();
+        } else {
+            showAlert('Error updating interview status', 'error');
+        }
+    })
+    .catch(error => {
+        showAlert('Error updating interview status', 'error');
+    });
+}
+
+// Helper function to show alerts
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.container').firstChild);
+    setTimeout(() => alertDiv.remove(), 3000);
+}
+
+// Preserve active tab after page reload
+document.addEventListener('DOMContentLoaded', function() {
+    const hash = window.location.hash;
+    if (hash) {
+        const tab = document.querySelector(`a[href="${hash}"]`);
+        if (tab) {
+            new bootstrap.Tab(tab).show();
+        }
+    }
+});
+</script>
+{% endblock %} 

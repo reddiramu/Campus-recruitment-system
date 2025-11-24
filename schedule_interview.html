@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Interview</title>
+</head>
+<body>
+    <h1>Schedule Interview for {{ application.job.job_title }}</h1>
+    <form method="POST">
+        <input type="datetime-local" name="interviewDate" required>
+        <select name="interviewMode" required>
+            <option value="online">Online</option>
+            <option value="offline">Offline</option>
+        </select>
+        <input type="text" name="interviewLocation" placeholder="Location/Link" required>
+        <textarea name="interviewNotes" placeholder="Notes"></textarea>
+        <button type="submit">Schedule Interview</button>
+    </form>
+</body>
+</html>

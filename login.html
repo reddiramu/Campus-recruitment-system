@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0 rounded-3 mt-5">
+                <div class="card-body p-4 p-sm-5">
+                    <h1 class="card-title text-center mb-5 fw-bold fs-3">Login to CRMS</h1>
+                    <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                            <label for="email">Email address</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                            <label for="password">Password</label>
+                        </div>
+                        
+                        <!-- Role Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">Login As:</label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check user-type-radio">
+                                    <input class="form-check-input" type="radio" name="user_type" id="studentRadio" value="student" required checked>
+                                    <label class="form-check-label" for="studentRadio">
+                                        <i class="fas fa-user-graduate me-1"></i>Student
+                                    </label>
+                                </div>
+                                <div class="form-check user-type-radio">
+                                    <input class="form-check-input" type="radio" name="user_type" id="cdcRadio" value="cdc">
+                                    <label class="form-check-label" for="cdcRadio">
+                                        <i class="fas fa-users me-1"></i>CDC Member
+                                    </label>
+                                </div>
+                                <div class="form-check user-type-radio">
+                                    <input class="form-check-input" type="radio" name="user_type" id="coordinatorRadio" value="coordinator">
+                                    <label class="form-check-label" for="coordinatorRadio">
+                                        <i class="fas fa-user-tie me-1"></i>Coordinator
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                            <label class="form-check-label" for="remember">
+                                Remember me
+                            </label>
+                        </div>
+                        <div class="d-grid">
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </button>
+                        </div>
+                    </form>
+                    <hr class="my-4">
+                    <div class="text-center">
+                        <p class="mb-0">Don't have an account?</p>
+                        <div class="btn-group mt-3" role="group">
+                            <a href="{{ url_for('student_signup') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-user-graduate me-2"></i>Student Sign Up
+                            </a>
+                            <a href="{{ url_for('cdc_signup') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-users me-2"></i>CDC Sign Up
+                            </a>
+                            <a href="{{ url_for('coordinator_signup') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-user-tie me-2"></i>Coordinator Sign Up
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.user-type-radio {
+    flex: 1;
+    text-align: center;
+    padding: 0.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.user-type-radio:hover {
+    background-color: #f8f9fa;
+}
+
+.user-type-radio .form-check-input {
+    float: none;
+    margin-right: 0.5rem;
+}
+
+.user-type-radio .form-check-label {
+    display: block;
+    cursor: pointer;
+}
+
+.form-check-input:checked ~ .form-check-label {
+    color: var(--bs-primary);
+}
+
+.user-type-radio input[type="radio"]:checked + label {
+    color: var(--bs-primary);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
+});
+
+// Add click handler for the entire radio div
+document.querySelectorAll('.user-type-radio').forEach(radio => {
+    radio.addEventListener('click', function() {
+        const input = this.querySelector('input[type="radio"]');
+        input.checked = true;
+    });
+});
+</script>
+{% endblock %} 

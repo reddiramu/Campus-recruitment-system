@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}CDC Member Registration - CRMS{% endblock %}
+
+{% block content %}
+<section class="signup-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="signup-card">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-users signup-icon"></i>
+                        <h2 class="signup-title">CDC Member Registration</h2>
+                        <p class="text-muted">Join as a Career Development Cell member</p>
+                    </div>
+
+                    <form id="cdcSignupForm" onsubmit="return handleCDCSignup(event)">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="text" class="form-control" id="firstName" name="firstName" placeholder="First Name" required>
+                                    <label for="firstName">First Name</label>
+                                    <div class="invalid-feedback">Please enter your first name.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="text" class="form-control" id="lastName" name="lastName" placeholder="Last Name" required>
+                                    <label for="lastName">Last Name</label>
+                                    <div class="invalid-feedback">Please enter your last name.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                            <label for="email">Email address</label>
+                            <div class="invalid-feedback">Please enter a valid email address.</div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="employeeId" name="employeeId" placeholder="Employee ID" required>
+                            <label for="employeeId">Employee ID</label>
+                            <div class="invalid-feedback">Please enter your employee ID.</div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" id="department" name="department" required>
+                                <option value="">Select Department</option>
+                                <option value="placement">Placement Cell</option>
+                                <option value="training">Training & Development</option>
+                                <option value="industry">Industry Relations</option>
+                                <option value="counseling">Career Counseling</option>
+                            </select>
+                            <label for="department">Department</label>
+                            <div class="invalid-feedback">Please select your department.</div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" id="designation" name="designation" required>
+                                <option value="">Select Designation</option>
+                                <option value="officer">Placement Officer</option>
+                                <option value="coordinator">Department Coordinator</option>
+                                <option value="counselor">Career Counselor</option>
+                                <option value="admin">Administrative Staff</option>
+                            </select>
+                            <label for="designation">Designation</label>
+                            <div class="invalid-feedback">Please select your designation.</div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="Phone Number" required>
+                            <label for="phone">Phone Number</label>
+                            <div class="invalid-feedback">Please enter a valid phone number.</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                                    <label for="password">Password</label>
+                                    <div class="invalid-feedback">Password must be at least 8 characters.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Confirm Password" required>
+                                    <label for="confirmPassword">Confirm Password</label>
+                                    <div class="invalid-feedback">Passwords do not match.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                            <label class="form-check-label" for="termsCheck">
+                                I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms & Conditions</a>
+                            </label>
+                            <div class="invalid-feedback">You must agree to the terms and conditions.</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" id="signupButton">
+                                <span class="spinner-border spinner-border-sm d-none me-2" role="status"></span>
+                                Create Account
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="mb-0">Already have an account? 
+                            <a href="{{ url_for('login') }}" class="text-primary">Login</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>CDC Member Terms</h6>
+                <p>By registering as a CDC member, you agree to:</p>
+                <ul>
+                    <li>Maintain confidentiality of student and company information</li>
+                    <li>Follow the CDC guidelines and protocols</li>
+                    <li>Participate in placement activities and meetings</li>
+                    <li>Support students in their career development</li>
+                    <li>Maintain professional conduct at all times</li>
+                </ul>
+                
+                <h6>Privacy Policy</h6>
+                <p>Your information will be handled according to our privacy policy:</p>
+                <ul>
+                    <li>Personal information will be kept confidential</li>
+                    <li>Access to the system will be monitored</li>
+                    <li>Data will be used only for official purposes</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('cdcSignupForm');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const signupButton = document.getElementById('signupButton');
+    const spinner = signupButton.querySelector('.spinner-border');
+
+    // Password validation
+    function validatePassword() {
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.setCustomValidity("Passwords don't match");
+        } else {
+            confirmPassword.setCustomValidity('');
+        }
+    }
+
+    password.addEventListener('change', validatePassword);
+    confirmPassword.addEventListener('change', validatePassword);
+
+    // Form submission
+    window.handleCDCSignup = function(event) {
+        event.preventDefault();
+        
+        if (!form.checkValidity()) {
+            event.stopPropagation();
+            form.classList.add('was-validated');
+            return false;
+        }
+
+        // Show loading state
+        signupButton.disabled = true;
+        spinner.classList.remove('d-none');
+
+        // Get form data
+        const formData = new FormData(form);
+
+        // Submit form
+        fetch('/signup/cdc', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert('Registration successful! Redirecting to login...', 'success');
+                setTimeout(() => {
+                    window.location.href = data.redirect_url;
+                }, 1500);
+            } else {
+                showAlert(data.message || 'Registration failed. Please try again.', 'danger');
+                signupButton.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('An error occurred. Please try again.', 'danger');
+            signupButton.disabled = false;
+        })
+        .finally(() => {
+            spinner.classList.add('d-none');
+        });
+
+        return false;
+    };
+});
+</script>
+{% endblock %} 

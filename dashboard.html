@@ -1,0 +1,649 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CRMS{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 col-xl-2 dashboard-sidebar">
+                <div class="user-profile text-center p-4">
+                    <div class="user-avatar mb-3">
+                        <i class="fas fa-user-circle fa-4x"></i>
+                    </div>
+                    <h5 class="user-name mb-1">{{ current_user.name }}</h5>
+                    <p class="user-role text-muted">
+                        {% if current_user.user_type == 'student' %}
+                            Student
+                        {% elif current_user.user_type == 'cdc' %}
+                            CDC Member
+                        {% else %}
+                            Coordinator
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <nav class="dashboard-nav">
+                    <div class="list-group">
+                        <a href="#overview" class="list-group-item list-group-item-action active" data-bs-toggle="list">
+                            <i class="fas fa-home me-2"></i>Overview
+                        </a>
+                        
+                        {% if current_user.user_type == 'student' %}
+                        <a href="#applications" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="fas fa-file-alt me-2"></i>My Applications
+                        </a>
+                        <a href="#profile" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                        <a href="#resume" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="fas fa-file-pdf me-2"></i>Resume
+                        </a>
+                        {% endif %}
+                        
+                        {% if current_user.user_type in ['cdc', 'coordinator'] %}
+                        <a href="#jobs" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="fas fa-briefcase me-2"></i>Posted Jobs
+                        </a>
+                        <a href="#applications" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="fas fa-users me-2"></i>Applications
+                        </a>
+                        <a href="#statistics" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="fas fa-chart-bar me-2"></i>Statistics
+                        </a>
+                        {% endif %}
+                        
+                        <a href="#settings" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="fas fa-cog me-2"></i>Settings
+                        </a>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9 col-xl-10 dashboard-content">
+                <div class="tab-content p-4">
+                    <!-- Overview Tab -->
+                    <div class="tab-pane fade show active" id="overview">
+                        <h2 class="mb-4">Dashboard Overview</h2>
+                        
+                        <div class="row">
+                            {% if current_user.user_type == 'student' %}
+                            <div class="col-md-4">
+                                <div class="stats-card">
+                                    <div class="stats-card-body">
+                                        <i class="fas fa-file-alt stats-icon"></i>
+                                        <h3 class="stats-number">{{ applications_count }}</h3>
+                                        <p class="stats-label">Applications</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stats-card">
+                                    <div class="stats-card-body">
+                                        <i class="fas fa-check-circle stats-icon"></i>
+                                        <h3 class="stats-number">{{ shortlisted_count }}</h3>
+                                        <p class="stats-label">Shortlisted</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stats-card">
+                                    <div class="stats-card-body">
+                                        <i class="fas fa-bell stats-icon"></i>
+                                        <h3 class="stats-number">{{ notifications_count }}</h3>
+                                        <p class="stats-label">Notifications</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if current_user.user_type in ['cdc', 'coordinator'] %}
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="stats-card-body">
+                                        <i class="fas fa-briefcase stats-icon"></i>
+                                        <h3 class="stats-number">{{ jobs_count }}</h3>
+                                        <p class="stats-label">Posted Jobs</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="stats-card-body">
+                                        <i class="fas fa-users stats-icon"></i>
+                                        <h3 class="stats-number">{{ total_applications }}</h3>
+                                        <p class="stats-label">Total Applications</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="stats-card-body">
+                                        <i class="fas fa-check-double stats-icon"></i>
+                                        <h3 class="stats-number">{{ selected_count }}</h3>
+                                        <p class="stats-label">Selected</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="stats-card-body">
+                                        <i class="fas fa-chart-line stats-icon"></i>
+                                        <h3 class="stats-number">{{ placement_rate }}%</h3>
+                                        <p class="stats-label">Placement Rate</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Recent Activity</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="activity-list">
+                                    {% for activity in recent_activities %}
+                                    <div class="activity-item">
+                                        <div class="activity-icon">
+                                            <i class="{{ activity.icon }}"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <p class="activity-text">{{ activity.description }}</p>
+                                            <small class="activity-time text-muted">{{ activity.time }}</small>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Tab Contents -->
+                    {% if current_user.user_type == 'student' %}
+                    <!-- Applications Tab -->
+                    <div class="tab-pane fade" id="applications">
+                        <h2 class="mb-4">My Applications</h2>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Position</th>
+                                        <th>Applied Date</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for application in applications %}
+                                    <tr>
+                                        <td>{{ application.company_name }}</td>
+                                        <td>{{ application.position }}</td>
+                                        <td>{{ application.applied_date }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ application.status_color }}">
+                                                {{ application.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="viewApplication('{{ application.id }}')">
+                                                View
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Profile Tab -->
+                    <div class="tab-pane fade" id="profile">
+                        <h2 class="mb-4">My Profile</h2>
+                        <div class="card">
+                            <div class="card-body">
+                                <form id="profileForm" onsubmit="return updateProfile(event)">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">First Name</label>
+                                                <input type="text" class="form-control" name="firstName" value="{{ current_user.first_name }}" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Last Name</label>
+                                                <input type="text" class="form-control" name="lastName" value="{{ current_user.last_name }}" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" value="{{ current_user.email }}" readonly>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Roll Number</label>
+                                                <input type="text" class="form-control" value="{{ current_user.roll_number }}" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Branch</label>
+                                                <input type="text" class="form-control" value="{{ current_user.branch }}" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-control" name="phone" value="{{ current_user.phone }}" required>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary">
+                                        Update Profile
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resume Tab -->
+                    <div class="tab-pane fade" id="resume">
+                        <h2 class="mb-4">Resume Management</h2>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="current-resume mb-4">
+                                    <h5>Current Resume</h5>
+                                    {% if current_user.resume_url %}
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-file-pdf fa-2x me-3"></i>
+                                        <div>
+                                            <p class="mb-1">resume.pdf</p>
+                                            <small class="text-muted">Uploaded on {{ current_user.resume_updated_at }}</small>
+                                        </div>
+                                        <div class="ms-auto">
+                                            <a href="{{ current_user.resume_url }}" class="btn btn-sm btn-outline-primary me-2" target="_blank">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteResume()">
+                                                <i class="fas fa-trash me-1"></i>Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No resume uploaded yet.</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="upload-resume">
+                                    <h5>Upload New Resume</h5>
+                                    <form id="resumeForm" onsubmit="return uploadResume(event)">
+                                        <div class="mb-3">
+                                            <input type="file" class="form-control" id="resumeFile" accept=".pdf" required>
+                                            <div class="form-text">Only PDF files are allowed. Maximum size: 5MB</div>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-upload me-1"></i>Upload Resume
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if current_user.user_type in ['cdc', 'coordinator'] %}
+                    <!-- Posted Jobs Tab -->
+                    <div class="tab-pane fade" id="jobs">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2 class="mb-0">Posted Jobs</h2>
+                            <a href="{{ url_for('post_job') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Post New Job
+                            </a>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Position</th>
+                                        <th>Posted Date</th>
+                                        <th>Applications</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for job in posted_jobs %}
+                                    <tr>
+                                        <td>{{ job.company_name }}</td>
+                                        <td>{{ job.position }}</td>
+                                        <td>{{ job.posted_date }}</td>
+                                        <td>{{ job.applications_count }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ job.status_color }}">
+                                                {{ job.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button class="btn btn-sm btn-outline-primary" onclick="viewJob('{{ job.id }}')">
+                                                    View
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-secondary" onclick="editJob('{{ job.id }}')">
+                                                    Edit
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteJob('{{ job.id }}')">
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Applications Management Tab -->
+                    <div class="tab-pane fade" id="applications">
+                        <h2 class="mb-4">Applications Management</h2>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="filters mb-4">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <select class="form-select" id="jobFilter">
+                                                <option value="">All Jobs</option>
+                                                {% for job in jobs %}
+                                                <option value="{{ job.id }}">{{ job.position }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <select class="form-select" id="statusFilter">
+                                                <option value="">All Statuses</option>
+                                                <option value="pending">Pending</option>
+                                                <option value="shortlisted">Shortlisted</option>
+                                                <option value="rejected">Rejected</option>
+                                                <option value="selected">Selected</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" id="searchInput" placeholder="Search applicants...">
+                                                <button class="btn btn-outline-secondary" type="button">
+                                                    <i class="fas fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button class="btn btn-outline-primary w-100" onclick="exportApplications()">
+                                                <i class="fas fa-download me-1"></i>Export
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    <input type="checkbox" class="form-check-input" id="selectAll">
+                                                </th>
+                                                <th>Student Name</th>
+                                                <th>Position</th>
+                                                <th>Applied Date</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for application in job_applications %}
+                                            <tr>
+                                                <td>
+                                                    <input type="checkbox" class="form-check-input application-checkbox" value="{{ application.id }}">
+                                                </td>
+                                                <td>{{ application.student_name }}</td>
+                                                <td>{{ application.position }}</td>
+                                                <td>{{ application.applied_date }}</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm status-select" onchange="updateStatus('{{ application.id }}', this.value)">
+                                                        <option value="pending" {% if application.status == 'pending' %}selected{% endif %}>Pending</option>
+                                                        <option value="shortlisted" {% if application.status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                                                        <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                                        <option value="selected" {% if application.status == 'selected' %}selected{% endif %}>Selected</option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="viewApplication('{{ application.id }}')">
+                                                        View Details
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="bulk-actions mt-3">
+                                    <button class="btn btn-outline-primary me-2" onclick="bulkUpdateStatus('shortlisted')">
+                                        Shortlist Selected
+                                    </button>
+                                    <button class="btn btn-outline-success me-2" onclick="bulkUpdateStatus('selected')">
+                                        Select Selected
+                                    </button>
+                                    <button class="btn btn-outline-danger" onclick="bulkUpdateStatus('rejected')">
+                                        Reject Selected
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Tab -->
+                    <div class="tab-pane fade" id="statistics">
+                        <h2 class="mb-4">Placement Statistics</h2>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Applications by Status</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="applicationStatusChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Branch-wise Placements</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="branchPlacementsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Monthly Applications Trend</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="monthlyTrendChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Top Companies</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="top-companies-list">
+                                            {% for company in top_companies %}
+                                            <div class="company-item d-flex align-items-center mb-3">
+                                                <div class="company-logo me-3">
+                                                    <img src="{{ company.logo_url }}" alt="{{ company.name }}" width="40">
+                                                </div>
+                                                <div class="company-info">
+                                                    <h6 class="mb-0">{{ company.name }}</h6>
+                                                    <small class="text-muted">{{ company.hired_count }} students hired</small>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Placement Summary Report</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="summary-item">
+                                            <h6 class="text-muted">Total Students</h6>
+                                            <h3>{{ total_students }}</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="summary-item">
+                                            <h6 class="text-muted">Placed Students</h6>
+                                            <h3>{{ placed_students }}</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="summary-item">
+                                            <h6 class="text-muted">Average Package</h6>
+                                            <h3>₹{{ avg_package }} LPA</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="summary-item">
+                                            <h6 class="text-muted">Highest Package</h6>
+                                            <h3>₹{{ highest_package }} LPA</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Settings Tab -->
+                    <div class="tab-pane fade" id="settings">
+                        <h2 class="mb-4">Account Settings</h2>
+                        
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Change Password</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="passwordForm" onsubmit="return changePassword(event)">
+                                    <div class="mb-3">
+                                        <label class="form-label">Current Password</label>
+                                        <input type="password" class="form-control" name="currentPassword" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">New Password</label>
+                                        <input type="password" class="form-control" name="newPassword" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Confirm New Password</label>
+                                        <input type="password" class="form-control" name="confirmPassword" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        Update Password
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Notification Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="notificationForm" onsubmit="return updateNotificationSettings(event)">
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                            <label class="form-check-label" for="emailNotifications">
+                                                Email Notifications
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="applicationUpdates" checked>
+                                            <label class="form-check-label" for="applicationUpdates">
+                                                Application Status Updates
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="newJobAlerts" checked>
+                                            <label class="form-check-label" for="newJobAlerts">
+                                                New Job Alerts
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        Save Settings
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Delete Account</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-danger">Warning: This action cannot be undone. All your data will be permanently deleted.</p>
+                                <button class="btn btn-danger" onclick="confirmDeleteAccount()">
+                                    Delete Account
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Initialize charts when statistics tab is shown
+    document.querySelector('a[href="#statistics"]').addEventListener('show.bs.tab', function() {
+        if (typeof initializeCharts === 'function') {
+            initializeCharts();
+        }
+    });
+</script>
+{% endblock %} 

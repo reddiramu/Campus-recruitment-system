@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration - CRMS{% endblock %}
+
+{% block content %}
+<section class="signup-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="signup-card">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-graduate signup-icon"></i>
+                        <h2 class="signup-title">Student Registration</h2>
+                        <p class="text-muted">Create your account to access placement opportunities</p>
+                    </div>
+
+                    <form id="studentSignupForm" onsubmit="return handleStudentSignup(event)">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="text" class="form-control" id="firstName" name="firstName" placeholder="First Name" required>
+                                    <label for="firstName">First Name</label>
+                                    <div class="invalid-feedback">Please enter your first name.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="text" class="form-control" id="lastName" name="lastName" placeholder="Last Name" required>
+                                    <label for="lastName">Last Name</label>
+                                    <div class="invalid-feedback">Please enter your last name.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                            <label for="email">College Email address</label>
+                            <div class="invalid-feedback">Please enter your college email address.</div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="rollNumber" name="rollNumber" placeholder="Roll Number" required>
+                            <label for="rollNumber">Roll Number</label>
+                            <div class="invalid-feedback">Please enter your roll number.</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <select class="form-select" id="branch" name="branch" required>
+                                        <option value="">Select Branch</option>
+                                        <option value="CSE">Computer Science & Engineering</option>
+                                        <option value="ECE">Electronics & Communication</option>
+                                        <option value="ME">Mechanical Engineering</option>
+                                        <option value="CE">Civil Engineering</option>
+                                        <option value="EEE">Electrical & Electronics</option>
+                                        <option value="IT">Information Technology</option>
+                                    </select>
+                                    <label for="branch">Branch</label>
+                                    <div class="invalid-feedback">Please select your branch.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <select class="form-select" id="semester" name="semester" required>
+                                        <option value="">Select Semester</option>
+                                        {% for i in range(1, 9) %}
+                                        <option value="{{ i }}">Semester {{ i }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="semester">Current Semester</label>
+                                    <div class="invalid-feedback">Please select your current semester.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="number" class="form-control" id="cgpa" name="cgpa" step="0.01" min="0" max="10" placeholder="CGPA" required>
+                                    <label for="cgpa">CGPA</label>
+                                    <div class="invalid-feedback">Please enter your CGPA (0-10).</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="Phone Number" required>
+                                    <label for="phone">Phone Number</label>
+                                    <div class="invalid-feedback">Please enter a valid phone number.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" id="batch" name="batch" required>
+                                <option value="">Select Batch</option>
+                                {% for year in range(current_year-4, current_year+2) %}
+                                <option value="{{ year }}">{{ year }} - {{ year + 4 }}</option>
+                                {% endfor %}
+                            </select>
+                            <label for="batch">Batch</label>
+                            <div class="invalid-feedback">Please select your batch.</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                                    <label for="password">Password</label>
+                                    <div class="invalid-feedback">Password must be at least 8 characters.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Confirm Password" required>
+                                    <label for="confirmPassword">Confirm Password</label>
+                                    <div class="invalid-feedback">Passwords do not match.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                            <label class="form-check-label" for="termsCheck">
+                                I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms & Conditions</a>
+                            </label>
+                            <div class="invalid-feedback">You must agree to the terms and conditions.</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" id="signupButton">
+                                <span class="spinner-border spinner-border-sm d-none me-2" role="status"></span>
+                                Create Account
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="mb-0">Already have an account? 
+                            <a href="{{ url_for('login') }}" class="text-primary">Login</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Student Guidelines</h6>
+                <p>By registering as a student, you agree to:</p>
+                <ul>
+                    <li>Provide accurate and up-to-date information</li>
+                    <li>Maintain professional conduct during the placement process</li>
+                    <li>Follow the placement policy of the institution</li>
+                    <li>Attend scheduled interviews and placement activities</li>
+                    <li>Accept job offers as per placement rules</li>
+                </ul>
+                
+                <h6>Privacy Policy</h6>
+                <p>Your information will be handled according to our privacy policy:</p>
+                <ul>
+                    <li>Personal information will be kept confidential</li>
+                    <li>Your data may be shared with potential employers</li>
+                    <li>Academic records will be verified with the institution</li>
+                </ul>
+
+                <h6>Placement Rules</h6>
+                <p>Students must adhere to the following placement rules:</p>
+                <ul>
+                    <li>Maintain minimum required CGPA</li>
+                    <li>Follow one student, one job policy</li>
+                    <li>Attend pre-placement training sessions</li>
+                    <li>Complete necessary documentation on time</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('studentSignupForm');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const signupButton = document.getElementById('signupButton');
+    const spinner = signupButton.querySelector('.spinner-border');
+
+    // Password validation
+    function validatePassword() {
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.setCustomValidity("Passwords don't match");
+        } else {
+            confirmPassword.setCustomValidity('');
+        }
+    }
+
+    password.addEventListener('change', validatePassword);
+    confirmPassword.addEventListener('change', validatePassword);
+
+    // CGPA validation
+    const cgpa = document.getElementById('cgpa');
+    cgpa.addEventListener('input', function() {
+        const value = parseFloat(this.value);
+        if (value < 0 || value > 10) {
+            this.setCustomValidity('CGPA must be between 0 and 10');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    // Form submission
+    window.handleStudentSignup = function(event) {
+        event.preventDefault();
+        
+        if (!form.checkValidity()) {
+            event.stopPropagation();
+            form.classList.add('was-validated');
+            return false;
+        }
+
+        // Show loading state
+        signupButton.disabled = true;
+        spinner.classList.remove('d-none');
+
+        // Get form data
+        const formData = new FormData(form);
+
+        // Submit form
+        fetch('/signup/student', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert('Registration successful! Redirecting to login...', 'success');
+                setTimeout(() => {
+                    window.location.href = data.redirect_url;
+                }, 1500);
+            } else {
+                showAlert(data.message || 'Registration failed. Please try again.', 'danger');
+                signupButton.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('An error occurred. Please try again.', 'danger');
+            signupButton.disabled = false;
+        })
+        .finally(() => {
+            spinner.classList.add('d-none');
+        });
+
+        return false;
+    };
+});
+</script>
+{% endblock %} 

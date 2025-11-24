@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Available Jobs - CRMS{% endblock %}
+
+{% block content %}
+<section class="available-jobs-section py-5">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="page-title">Available Job Positions</h1>
+                    <p class="text-muted">Find and apply for opportunities that match your skills</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="search-box">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search jobs...">
+                            <button class="btn btn-primary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section mb-4">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <select class="form-select" id="jobTypeFilter">
+                        <option value="">All Job Types</option>
+                        <option value="full-time">Full Time</option>
+                        <option value="internship">Internship</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="locationFilter">
+                        <option value="">All Locations</option>
+                        {% for location in locations %}
+                        <option value="{{ location }}">{{ location }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="packageFilter">
+                        <option value="">All Packages</option>
+                        <option value="0-5">0-5 LPA</option>
+                        <option value="5-10">5-10 LPA</option>
+                        <option value="10-15">10-15 LPA</option>
+                        <option value="15+">15+ LPA</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-primary w-100" onclick="resetFilters()">
+                        <i class="fas fa-sync-alt me-2"></i>Reset Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs Grid -->
+        <div class="row g-4" id="jobsGrid">
+            {% for job in jobs %}
+            <div class="col-md-6 col-lg-4">
+                <div class="job-card">
+                    <div class="job-card-header">
+                        <div class="company-info">
+                            <h5 class="company-name">{{ job.company_name }}</h5>
+                            <p class="location"><i class="fas fa-map-marker-alt"></i> {{ job.location }}</p>
+                        </div>
+                    </div>
+                    <div class="job-card-body">
+                        <h4 class="job-title">{{ job.title }}</h4>
+                        <div class="job-highlights">
+                            <span class="badge bg-primary">{{ job.type }}</span>
+                            <span class="badge bg-info">{{ job.package }}</span>
+                        </div>
+                        <p class="job-description">{{ job.description[:150] }}...</p>
+                        <div class="skills-tags">
+                            
+                            <span class="badge bg-light text-dark">{{ job.skills }}</span>
+                          
+                            {% if job.skills|length > 3 %}
+                            <span class="badge bg-light text-dark">+{{ job.skills|length - 3 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="job-card-footer">
+                        <div class="deadline">
+                            <i class="fas fa-clock"></i> Deadline: {{ job.deadline }}
+                        </div>
+                        <a href="{{ url_for('job_details', job_id=job.id) }}" class="btn btn-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- No Results Message -->
+        {% if not jobs %}
+        <div class="no-results text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h3>No Jobs Found</h3>
+            <p class="text-muted">Try adjusting your search criteria or filters</p>
+        </div>
+        {% endif %}
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if current_page == 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('available_jobs', page=current_page-1) }}">Previous</a>
+                </li>
+                {% for page in range(1, total_pages + 1) %}
+                <li class="page-item {% if page == current_page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('available_jobs', page=page) }}">{{ page }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if current_page == total_pages %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('available_jobs', page=current_page+1) }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Search and filter functionality
+    const searchInput = document.getElementById('searchInput');
+    const jobTypeFilter = document.getElementById('jobTypeFilter');
+    const locationFilter = document.getElementById('locationFilter');
+    const packageFilter = document.getElementById('packageFilter');
+
+    function applyFilters() {
+        const filters = {
+            search: searchInput.value,
+            jobType: jobTypeFilter.value,
+            location: locationFilter.value,
+            package: packageFilter.value
+        };
+
+        // Make AJAX request to server with filters
+        fetch(`/available-jobs?${new URLSearchParams(filters)}`)
+            .then(response => response.json())
+            .then(data => {
+                updateJobsGrid(data.jobs);
+                updatePagination(data.current_page, data.total_pages);
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    // Add event listeners for filters
+    [searchInput, jobTypeFilter, locationFilter, packageFilter].forEach(element => {
+        element.addEventListener('change', applyFilters);
+    });
+
+    // Debounce search input
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(applyFilters, 300);
+    });
+
+    // Reset filters
+    window.resetFilters = function() {
+        searchInput.value = '';
+        jobTypeFilter.value = '';
+        locationFilter.value = '';
+        packageFilter.value = '';
+        applyFilters();
+    };
+
+    function updateJobsGrid(jobs) {
+        const jobsGrid = document.getElementById('jobsGrid');
+        if (jobs.length === 0) {
+            jobsGrid.innerHTML = `
+                <div class="col-12">
+                    <div class="no-results text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h3>No Jobs Found</h3>
+                        <p class="text-muted">Try adjusting your search criteria or filters</p>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        jobsGrid.innerHTML = jobs.map(job => `
+            <div class="col-md-6 col-lg-4">
+                <div class="job-card">
+                    <!-- Job card template -->
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updatePagination(currentPage, totalPages) {
+        // Update pagination UI
+    }
+});
+</script>
+{% endblock %} 

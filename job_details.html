@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.job_title }} - CRMS{% endblock %}
+
+{% block content %}
+<section class="job-details-section py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Job Details -->
+            <div class="col-lg-8">
+                <div class="job-header mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="job-info">
+                            <h1 class="job-title mb-2">{{ job.job_title }}</h1>
+                            <div class="company-info">
+                                <h4 class="company-name mb-2">{{ job.company_name }}</h4>
+                                <p class="location mb-0">
+                                    <i class="fas fa-map-marker-alt me-2"></i>{{ job.location }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-overview card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="overview-item">
+                                    <i class="fas fa-money-bill-wave text-primary"></i>
+                                    <h6>Package</h6>
+                                    <p>₹{{ "%.2f"|format(job.package) }} LPA</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="overview-item">
+                                    <i class="fas fa-briefcase text-primary"></i>
+                                    <h6>Job Type</h6>
+                                    <p>{{ job.job_type }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="overview-item">
+                                    <i class="fas fa-clock text-primary"></i>
+                                    <h6>Application Deadline</h6>
+                                    <p {% if job.deadline and job.deadline.replace(tzinfo=UTC) <= now %}class="text-danger"{% endif %}>
+                                        {{ job.deadline.strftime('%Y-%m-%d') if job.deadline else 'Not specified' }}
+                                        {% if job.deadline and job.deadline.replace(tzinfo=UTC) <= now %}
+                                        <span class="badge bg-danger ms-2">Expired</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-description card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title">Job Description</h4>
+                        <div class="description-content">
+                            {{ job.description|safe }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-requirements card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title">Requirements</h4>
+                        <div class="requirements-content">
+                            <h5>Qualifications</h5>
+                            <p>{{ job.requirements }}</p>
+
+                            <h5>Skills Required</h5>
+                            <p>{{ job.skills }}</p>
+
+                            <h5>Minimum CGPA</h5>
+                            <p>{{ job.min_cgpa }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="selection-process card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title">Selection Process</h4>
+                        <div class="process-content">
+                            {{ job.selection_process|safe }}
+                        </div>
+                    </div>
+                </div>
+
+                {% if current_user.is_authenticated and current_user.user_type in ['cdc', 'coordinator'] %}
+                <div class="admin-actions card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title">Job Management</h4>
+                        <div class="btn-group">
+                            <a href="{{ url_for('edit_job', job_id=job.id) }}" class="btn btn-primary">
+                                <i class="fas fa-edit me-2"></i>Edit Job
+                            </a>
+                            <button type="button" class="btn btn-danger" onclick="confirmDeleteJob('{{ job.id }}')">
+                                <i class="fas fa-trash me-2"></i>Delete Job
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Application Form -->
+            <div class="col-lg-4">
+                <div class="application-card card sticky-top">
+                    <div class="card-body">
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.user_type == 'student' %}
+                                {% if not has_applied %}
+                                <h4 class="card-title">Apply for this Position</h4>
+                                <form id="applicationForm" action="{{ url_for('apply_job', job_id=job.id) }}" method="POST" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label class="form-label">Cover Letter</label>
+                                        <textarea class="form-control" name="coverLetter" rows="5" placeholder="Why should you be hired for this position?" required></textarea>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Resume</label>
+                                        <input type="file" class="form-control" name="resume" accept=".pdf" required>
+                                        <div class="form-text">Upload your resume (PDF only, max 5MB)</div>
+                                    </div>
+
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                                        <label class="form-check-label" for="termsCheck">
+                                            I have read and agree to the terms and conditions
+                                        </label>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        Submit Application
+                                    </button>
+                                </form>
+                                {% else %}
+                                <div class="text-center">
+                                    <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+                                    <h4>Application Submitted</h4>
+                                    <p class="text-muted">You have already applied for this position</p>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                            <div class="text-center">
+                                <i class="fas fa-info-circle text-info fa-3x mb-3"></i>
+                                <h4>Student Access Only</h4>
+                                <p class="text-muted">Only students can apply for job positions</p>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                        <div class="text-center">
+                            <i class="fas fa-user-lock fa-3x text-muted mb-3"></i>
+                            <h4>Login Required</h4>
+                            <p class="text-muted">Please login as a student to apply for this position</p>
+                            <a href="{{ url_for('login') }}" class="btn btn-primary">
+                                Login to Apply
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% block scripts %}
+<script>
+function confirmDeleteJob(jobId) {
+    if (confirm('Are you sure you want to delete this job posting?')) {
+        fetch(`/jobs/${jobId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = "{{ url_for('available_jobs') }}";
+            } else {
+                alert('Error deleting job: ' + data.message);
+            }
+        });
+    }
+}
+
+document.getElementById('applicationForm').addEventListener('submit', function(e) {
+    const resume = document.querySelector('input[name="resume"]').files[0];
+    if (resume && resume.size > 5 * 1024 * 1024) { // 5MB in bytes
+        e.preventDefault();
+        alert('Resume file size must be less than 5MB');
+        return;
+    }
+});
+</script>
+{% endblock %}
+
+{% endblock %} 

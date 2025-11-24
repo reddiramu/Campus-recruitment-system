@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Application Details - CRMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Application Details</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Job Information -->
+                    <div class="mb-4">
+                        <h5>Job Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Company:</strong> {{ application.job.company_name }}</p>
+                                <p><strong>Position:</strong> {{ application.job.job_title }}</p>
+                                <p><strong>Location:</strong> {{ application.job.location }}</p>
+                                <p><strong>Package:</strong> ₹{{ "%.2f"|format(application.job.package) }} LPA</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Applied On:</strong> {{ application.applied_at|date('%Y-%m-%d %H:%M') }}</p>
+                                <p><strong>Status:</strong> 
+                                    <span class="badge {% if application.status == 'pending' %}bg-warning
+                                                     {% elif application.status == 'shortlisted' %}bg-info
+                                                     {% elif application.status == 'rejected' %}bg-danger
+                                                     {% elif application.status == 'selected' %}bg-success
+                                                     {% else %}bg-secondary{% endif %}">
+                                        {{ application.status|title }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Student Information -->
+                    <div class="mb-4">
+                        <h5>Student Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {% if application.student.user %}
+                                <p><strong>Name:</strong> {{ application.student.user.first_name }} {{ application.student.user.last_name }}</p>
+                                {% endif %}
+                                <p><strong>Roll Number:</strong> {{ application.student.roll_number }}</p>
+                                <p><strong>Branch:</strong> {{ application.student.branch }}</p>
+                                <p><strong>CGPA:</strong> {{ application.student.cgpa }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cover Letter -->
+                    <div class="mb-4">
+                        <h5>Cover Letter</h5>
+                        <div class="border rounded p-3 bg-light">
+                            {{ application.cover_letter|nl2br }}
+                        </div>
+                    </div>
+
+                    <!-- Resume -->
+                    {% if application.resume_path %}
+                    <div class="mb-4">
+                        <h5>Resume</h5>
+                        <a href="{{ url_for('static', filename=application.resume_path.replace('static\\', '').replace('\\', '/')) }}"
+                        class="btn btn-primary" target="_blank">
+                            <i class="fas fa-file-pdf me-2"></i>View Resume
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Interview Information -->
+                    {% if application.interviews %}
+                    <div class="mb-4">
+                        <h5>Interview Information</h5>
+                        {% for interview in application.interviews %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Date & Time:</strong> {{ interview.datetime|date('%Y-%m-%d %H:%M') }}</p>
+                                        <p><strong>Mode:</strong> {{ interview.mode|title }}</p>
+                                        <p><strong>Location:</strong> {{ interview.location }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Status:</strong> 
+                                            <span class="badge {% if interview.status == 'scheduled' %}bg-info
+                                                             {% elif interview.status == 'completed' %}bg-success
+                                                             {% elif interview.status == 'cancelled' %}bg-danger
+                                                             {% else %}bg-secondary{% endif %}">
+                                                {{ interview.status|title }}
+                                            </span>
+                                        </p>
+                                        {% if interview.notes %}
+                                        <p><strong>Notes:</strong> {{ interview.notes }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    {% if current_user.user_type in ['cdc', 'coordinator'] %}
+                    <div class="mt-4">
+                        <h5>Update Status</h5>
+                        <form id="updateStatusForm" class="mb-3">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <select class="form-select" name="status" required>
+                                        <option value="pending" {% if application.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="shortlisted" {% if application.status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                                        <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                        <option value="selected" {% if application.status == 'selected' %}selected{% endif %}>Selected</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>Update Status
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        {% if application.status == 'shortlisted' %}
+                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#scheduleInterviewModal">
+                            <i class="fas fa-calendar-plus me-2"></i>Schedule Interview
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Interview Modal -->
+{% if current_user.user_type in ['cdc', 'coordinator'] and application.status == 'shortlisted' %}
+<div class="modal fade" id="scheduleInterviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Schedule Interview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="scheduleInterviewForm">
+                    <input type="hidden" name="applicationId" value="{{ application.id }}">
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" name="interviewDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Time</label>
+                        <input type="time" class="form-control" name="interviewTime" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mode</label>
+                        <select class="form-select" name="interviewMode" required>
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location/Link</label>
+                        <input type="text" class="form-control" name="interviewLocation" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" name="interviewNotes" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="scheduleInterview()">Schedule</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('updateStatusForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    fetch(`/applications/{{ application.id }}/update-status`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error updating status: ' + data.message);
+        }
+    });
+});
+
+function scheduleInterview() {
+    const form = document.getElementById('scheduleInterviewForm');
+    const formData = new FormData(form);
+    
+    fetch('/interviews/schedule', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error scheduling interview: ' + data.message);
+        }
+    });
+}
+</script>
+{% endblock %} 

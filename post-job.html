@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Post New Job - CRMS{% endblock %}
+
+{% block content %}
+<section class="post-job-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-briefcase fs-1 text-primary mb-3"></i>
+                            <h2 class="card-title">Post New Job Opportunity</h2>
+                            <p class="text-muted">Fill in the details below to post a new job opportunity</p>
+                        </div>
+
+                        <form id="postJobForm" onsubmit="return handleJobPost(event)">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="companyName" name="companyName" placeholder="Company Name" required>
+                                        <label for="companyName">Company Name</label>
+                                        <div class="invalid-feedback">Please enter the company name.</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="jobTitle" name="jobTitle" placeholder="Job Title" required>
+                                        <label for="jobTitle">Job Title</label>
+                                        <div class="invalid-feedback">Please enter the job title.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" id="jobType" name="jobType" required>
+                                            <option value="">Select Job Type</option>
+                                            <option value="full-time">Full Time</option>
+                                            <option value="internship">Internship</option>
+                                            <option value="contract">Contract</option>
+                                        </select>
+                                        <label for="jobType">Job Type</label>
+                                        <div class="invalid-feedback">Please select the job type.</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="location" name="location" placeholder="Job Location" required>
+                                        <label for="location">Job Location</label>
+                                        <div class="invalid-feedback">Please enter the job location.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" class="form-control" id="package" name="package" placeholder="Package (LPA)" min="0" step="0.1" required>
+                                        <label for="package">Package (LPA)</label>
+                                        <div class="invalid-feedback">Please enter a valid package amount.</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" class="form-control" id="positions" name="positions" placeholder="Number of Positions" min="1" required>
+                                        <label for="positions">Number of Positions</label>
+                                        <div class="invalid-feedback">Please enter the number of positions.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control" id="description" name="description" placeholder="Job Description" style="height: 150px" required></textarea>
+                                <label for="description">Job Description</label>
+                                <div class="invalid-feedback">Please provide a job description.</div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control" id="requirements" name="requirements" placeholder="Requirements" style="height: 100px" required></textarea>
+                                <label for="requirements">Requirements</label>
+                                <div class="invalid-feedback">Please specify the job requirements.</div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" class="form-control" id="minCGPA" name="minCGPA" placeholder="Minimum CGPA" min="0" max="10" step="0.01" required>
+                                        <label for="minCGPA">Minimum CGPA Required</label>
+                                        <div class="invalid-feedback">Please enter the minimum CGPA requirement (0-10).</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="date" class="form-control" id="deadline" name="deadline" placeholder="Application Deadline" required>
+                                        <label for="deadline">Application Deadline</label>
+                                        <div class="invalid-feedback">Please select the application deadline.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="skills" name="skills" placeholder="Required Skills" required>
+                                <label for="skills">Required Skills (comma-separated)</label>
+                                <div class="invalid-feedback">Please enter the required skills.</div>
+                                <div class="form-text">Enter skills separated by commas (e.g., Python, Java, SQL)</div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control" id="selectionProcess" name="selectionProcess" placeholder="Selection Process" style="height: 100px" required></textarea>
+                                <label for="selectionProcess">Selection Process</label>
+                                <div class="invalid-feedback">Please describe the selection process.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="backlogCount" class="form-label">Enter allowed backlogs:</label>
+                                <input type="number" class="form-control" id="backlogCount" name="backlogCount" min="0">
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg" id="submitButton">
+                                    <span class="spinner-border spinner-border-sm d-none me-2" role="status"></span>
+                                    Post Job
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('postJobForm');
+    const submitButton = document.getElementById('submitButton');
+    const spinner = submitButton.querySelector('.spinner-border');
+
+    // Set minimum date for deadline
+    const deadline = document.getElementById('deadline');
+    const today = new Date().toISOString().split('T')[0];
+    deadline.setAttribute('min', today);
+
+    // CGPA validation
+    const minCGPA = document.getElementById('minCGPA');
+    minCGPA.addEventListener('input', function() {
+        const value = parseFloat(this.value);
+        if (value < 0 || value > 10) {
+            this.setCustomValidity('CGPA must be between 0 and 10');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    // Skills input enhancement
+    const skills = document.getElementById('skills');
+    skills.addEventListener('input', function() {
+        this.value = this.value.replace(/\s*,\s*/g, ',').replace(/,+/g, ',');
+    });
+
+    // Form submission
+    window.handleJobPost = function(event) {
+        event.preventDefault();
+        
+        if (!form.checkValidity()) {
+            event.stopPropagation();
+            form.classList.add('was-validated');
+            return false;
+        }
+
+        // Show loading state
+        submitButton.disabled = true;
+        spinner.classList.remove('d-none');
+
+        // Get form data
+        const formData = new FormData(form);
+
+        // Submit form
+        fetch('/jobs/post', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert('Job posted successfully!', 'success');
+                setTimeout(() => {
+                    window.location.href = data.redirect_url;
+                }, 1500);
+            } else {
+                showAlert(data.message || 'Failed to post job. Please try again.', 'danger');
+                submitButton.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('An error occurred. Please try again.', 'danger');
+            submitButton.disabled = false;
+        })
+        .finally(() => {
+            spinner.classList.add('d-none');
+        });
+
+        return false;
+    };
+});
+</script>
+{% endblock %} 
